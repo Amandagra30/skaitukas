@@ -86,6 +86,7 @@ public class Main extends Activity {
                 if (name.length() == 0) continue;
                 copy(getAssets().open("www/" + name), new File(wwwDir(), name));
             }
+            copy(getAssets().open("www/version.txt"), new File(wwwDir(), "version.txt"));
         } catch (Exception e) { /* keep what is there */ }
     }
 
