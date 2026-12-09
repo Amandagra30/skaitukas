@@ -1,0 +1,35 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Skaitukas.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skaitukas-apk
+          path: Skaitukas.apk
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Skaitukas.apk --title "Skaitukas (naujausia versija)" --notes "Automatiškai surinkta iš ${{ github.sha }}. Atsisiųskite Skaitukas.apk į Android telefoną ir įdiekite."

@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+
+android {
+    namespace 'lt.skaitukas'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'lt.skaitukas'
+        minSdk 23
+        targetSdk 34
+        versionCode 100 + runNumber
+        versionName "1.${runNumber}"
+    }
+
+    signingConfigs {
+        family {
+            storeFile file('skaitukas.keystore')
+            storePassword 'skaitukas'
+            keyAlias 'skaitukas'
+            keyPassword 'skaitukas'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.family
+        }
+        debug {
+            signingConfig signingConfigs.family
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

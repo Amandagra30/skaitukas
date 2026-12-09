@@ -1,0 +1,11 @@
+fonts/f0.woff2
+fonts/f1.woff2
+fonts/f2.woff2
+fonts/f3.woff2
+fonts/f4.woff2
+fonts/f5.woff2
+fonts/f6.woff2
+fonts/f7.woff2
+fonts/fonts.css
+index.html
+voice/vladas.js
