@@ -73,6 +73,8 @@ input[type=text]{font:inherit;font-size:22px;width:100%;padding:12px 16px;border
 .big.sent{font:700 clamp(28px,8vw,40px)/1.3 Andika,sans-serif;text-wrap:balance}
 .big.let{font:700 clamp(80px,26vw,130px)/1 Andika,sans-serif}
 .sub{font:400 24px Andika,sans-serif;color:var(--soft);min-height:34px}
+.gap{display:inline-block;min-width:.8em;border-bottom:5px solid var(--acc);color:var(--acc)}
+.big em{font-style:normal;color:var(--ok)}
 .sub em{font-style:normal;color:var(--acc);font-weight:700}
 .q{margin:6px 0 0;font-size:20px;font-weight:800}
 .spk{position:absolute;top:10px;right:10px;width:54px;height:54px;border-radius:50%;background:var(--bg2);display:grid;place-items:center}
@@ -131,11 +133,11 @@ body:not(.voice) .spk{display:none}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .conf i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.4s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
-.album div{background:var(--card);border-radius:22px;aspect-ratio:1;display:grid;place-items:center;font-size:54px;box-shadow:0 5px 0 var(--line);position:relative}
-.album div.no{font:700 40px Andika,sans-serif;color:var(--line)}
+.album{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.album h3{grid-column:1/-1;margin:10px 0 0;font-size:18px}
+.album div{background:var(--card);border-radius:16px;aspect-ratio:1;display:grid;place-items:center;font-size:32px;box-shadow:0 5px 0 var(--line);position:relative}
+.album div.no{font:700 26px Andika,sans-serif;color:var(--line)}
 .album div.gold{outline:5px solid #f5b400}
-.album small{position:absolute;bottom:6px;font-size:13px;color:var(--soft)}
+.album small{position:absolute;bottom:1px;font-size:11px;color:var(--soft)}
 .lv{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .lv button{min-height:48px;padding:4px 14px;border-radius:14px;background:var(--bg2);font-weight:800;font-size:16px}
 .lv button[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -199,14 +201,19 @@ body:not(.voice) .spk{display:none}
   </div>
 </section>
 
+<section class="scr" id="lvls" hidden>
+  <div class="bar"><button class="ico" data-back aria-label="Atgal"><b style="font-size:24px">←</b></button><h2 id="lvtitle"></h2></div>
+  <div class="path" id="lpath"></div>
+</section>
+
 <section class="scr" id="alb" hidden>
   <div class="bar"><button class="ico" data-back aria-label="Atgal"><b style="font-size:24px">←</b></button><h2>Mano lipdukai</h2></div>
-  <p class="note">Įveik lygį ir gausi lipduką. Surink tris žvaigždutes, ir lipdukas taps auksinis!</p>
+  <p class="note">Kiekvienas žaidimas turi 5 lygius. Įveik lygį ir gausi lipduką. Surink tris žvaigždutes, ir lipdukas taps auksinis!</p>
   <div class="album" id="album"></div>
 </section>
 
 <section class="scr" id="cw" hidden>
-  <div class="bar"><button class="ico" data-back aria-label="Atgal"><b style="font-size:24px">←</b></button><h2 style="flex:1">Kryžiažodis</h2><span class="chip" id="cwp"></span></div>
+  <div class="bar"><button class="ico" data-back aria-label="Atgal"><b style="font-size:24px">←</b></button><h2 style="flex:1" id="cwh">Kryžiažodis</h2><span class="chip" id="cwp"></span></div>
   <div class="card" style="margin:12px 0;padding:12px 6px"><div class="cwg" id="cwg"></div></div>
   <div class="tiles" id="cwt"></div>
   <div class="say"><svg class="owl"><use href="#owl"/></svg><div class="bubble" id="cwf">Kas čia slepiasi?</div></div>
@@ -242,27 +249,95 @@ const oth=(pool,not,n)=>sh(pool.filter(x=>!not.includes(x))).slice(0,n);
 const lc=s=>s.toLocaleLowerCase('lt');
 
 /* ---------- content ---------- */
-const WORDS=`KATĖ 🐱 KA-TĖ|ŠUO 🐶 ŠUO|NAMAS 🏠 NA-MAS|SAULĖ ☀️ SAU-LĖ|ŽUVIS 🐟 ŽU-VIS|PELĖ 🐭 PE-LĖ|ROŽĖ 🌹 RO-ŽĖ|LAPĖ 🦊 LA-PĖ|MEŠKA 🐻 MEŠ-KA|KARVĖ 🐄 KAR-VĖ|ANTIS 🦆 AN-TIS|VARLĖ 🐸 VAR-LĖ|MEDIS 🌳 ME-DIS|GĖLĖ 🌸 GĖ-LĖ|MAŠINA 🚗 MA-ŠI-NA|LAIVAS ⛵ LAI-VAS|KNYGA 📖 KNY-GA|PIENAS 🥛 PIE-NAS|DUONA 🍞 DUO-NA|SŪRIS 🧀 SŪ-RIS|BANANAS 🍌 BA-NA-NAS|MORKA 🥕 MOR-KA|BITĖ 🐝 BI-TĖ|ŽIRAFA 🦒 ŽI-RA-FA|LIŪTAS 🦁 LIŪ-TAS|LOVA 🛏️ LO-VA|LEDAI 🍦 LE-DAI|TORTAS 🎂 TOR-TAS|RAKTAS 🔑 RAK-TAS|SRAIGĖ 🐌 SRAI-GĖ|OŽKA 🐐 OŽ-KA|VIŠTA 🐔 VIŠ-TA|KIAULĖ 🐷 KIAU-LĖ|AVIS 🐑 A-VIS|PELĖDA 🦉 PE-LĖ-DA|DRUGELIS 🦋 DRU-GE-LIS|EGLĖ 🌲 EG-LĖ|UGNIS 🔥 UG-NIS|JŪRA 🌊 JŪ-RA|EŽYS 🦔 E-ŽYS|AKIS 👁️ A-KIS|NOSIS 👃 NO-SIS|RANKA ✋ RAN-KA|MĖNULIS 🌙 MĖ-NU-LIS|OBUOLYS 🍎 O-BUO-LYS|KAMUOLYS ⚽ KA-MUO-LYS|LĖKTUVAS ✈️ LĖK-TU-VAS|ŠIRDIS ❤️ ŠIR-DIS|ŽVAIGŽDĖ ⭐ ŽVAIGŽ-DĖ|ČESNAKAS 🧄 ČES-NA-KAS|CITRINA 🍋 CIT-RI-NA|SNIEGAS ❄️ SNIE-GAS|LIETUS 🌧️ LIE-TUS|DEBESIS ☁️ DE-BE-SIS|VILKAS 🐺 VIL-KAS|KIŠKIS 🐰 KIŠ-KIS|ARKLYS 🐴 AR-KLYS|ZEBRAS 🦓 ZEB-RAS|DVIRATIS 🚲 DVI-RA-TIS|TRAUKINYS 🚂 TRAU-KI-NYS`.split('|').map(s=>{const[w,e,y]=s.split(' ');return{w,e,sy:y.split('-')}});
+const WORDS=`KATĖ 🐱 KA-TĖ|ŠUO 🐶 ŠUO|NAMAS 🏠 NA-MAS|SAULĖ ☀️ SAU-LĖ|ŽUVIS 🐟 ŽU-VIS|PELĖ 🐭 PE-LĖ|ROŽĖ 🌹 RO-ŽĖ|LAPĖ 🦊 LA-PĖ|MEŠKA 🐻 MEŠ-KA|KARVĖ 🐄 KAR-VĖ|ANTIS 🦆 AN-TIS|VARLĖ 🐸 VAR-LĖ|MEDIS 🌳 ME-DIS|GĖLĖ 🌸 GĖ-LĖ|MAŠINA 🚗 MA-ŠI-NA|LAIVAS ⛵ LAI-VAS|KNYGA 📖 KNY-GA|PIENAS 🥛 PIE-NAS|DUONA 🍞 DUO-NA|SŪRIS 🧀 SŪ-RIS|BANANAS 🍌 BA-NA-NAS|MORKA 🥕 MOR-KA|BITĖ 🐝 BI-TĖ|ŽIRAFA 🦒 ŽI-RA-FA|LIŪTAS 🦁 LIŪ-TAS|LOVA 🛏️ LO-VA|LEDAI 🍦 LE-DAI|TORTAS 🎂 TOR-TAS|RAKTAS 🔑 RAK-TAS|SRAIGĖ 🐌 SRAI-GĖ|OŽKA 🐐 OŽ-KA|VIŠTA 🐔 VIŠ-TA|KIAULĖ 🐷 KIAU-LĖ|AVIS 🐑 A-VIS|PELĖDA 🦉 PE-LĖ-DA|DRUGELIS 🦋 DRU-GE-LIS|EGLĖ 🌲 EG-LĖ|UGNIS 🔥 UG-NIS|JŪRA 🌊 JŪ-RA|EŽYS 🦔 E-ŽYS|AKIS 👁️ A-KIS|NOSIS 👃 NO-SIS|RANKA ✋ RAN-KA|MĖNULIS 🌙 MĖ-NU-LIS|OBUOLYS 🍎 O-BUO-LYS|KAMUOLYS ⚽ KA-MUO-LYS|LĖKTUVAS ✈️ LĖK-TU-VAS|ŠIRDIS ❤️ ŠIR-DIS|ŽVAIGŽDĖ ⭐ ŽVAIGŽ-DĖ|ČESNAKAS 🧄 ČES-NA-KAS|CITRINA 🍋 CIT-RI-NA|SNIEGAS ❄️ SNIE-GAS|LIETUS 🌧️ LIE-TUS|DEBESIS ☁️ DE-BE-SIS|VILKAS 🐺 VIL-KAS|KIŠKIS 🐰 KIŠ-KIS|ARKLYS 🐴 AR-KLYS|ZEBRAS 🦓 ZEB-RAS|DVIRATIS 🚲 DVI-RA-TIS|TRAUKINYS 🚂 TRAU-KI-NYS|MAMA 👩 MA-MA|TĖTIS 👨 TĖ-TIS|SESĖ 👧 SE-SĖ|BROLIS 👦 BRO-LIS|BOBUTĖ 👵 BO-BU-TĖ|SENELIS 👴 SE-NE-LIS|KŪDIKIS 👶 KŪ-DI-KIS|PICA 🍕 PI-CA|KOJA 🦵 KO-JA|KĖDĖ 🪑 KĖ-DĖ|SALA 🏝️ SA-LA|MUSĖ 🪰 MU-SĖ|UODAS 🦟 UO-DAS|VORAS 🕷️ VO-RAS|MEDUS 🍯 ME-DUS|BATAS 👟 BA-TAS|PILIS 🏰 PI-LIS|DURYS 🚪 DU-RYS|LŪPOS 👄 LŪ-POS|AUSIS 👂 AU-SIS|DANTIS 🦷 DAN-TIS|ARBŪZAS 🍉 AR-BŪ-ZAS|BRAŠKĖ 🍓 BRAŠ-KĖ|KRIAUŠĖ 🍐 KRIAU-ŠĖ|GRYBAS 🍄 GRY-BAS|KIAUŠINIS 🥚 KIAU-ŠI-NIS|SAUSAINIS 🍪 SAU-SAI-NIS|KEPURĖ 🧢 KE-PU-RĖ|SUKNELĖ 👗 SUK-NE-LĖ|LAIKRODIS ⏰ LAIK-RO-DIS|TELEFONAS 📱 TE-LE-FO-NAS|DOVANA 🎁 DO-VA-NA|BALIONAS 🎈 BA-LIO-NAS|MEŠKIUKAS 🧸 MEŠ-KIU-KAS|PIEŠTUKAS ✏️ PIEŠ-TU-KAS|ŽIRKLĖS ✂️ ŽIRK-LĖS|LANGAS 🪟 LAN-GAS|MUILAS 🧼 MUI-LAS|ŠAUKŠTAS 🥄 ŠAUKŠ-TAS|PUODELIS ☕ PUO-DE-LIS|AUTOBUSAS 🚌 AU-TO-BU-SAS|RAKETA 🚀 RA-KE-TA|TRAKTORIUS 🚜 TRAK-TO-RI-US|KALNAS ⛰️ KAL-NAS|VAIVORYKŠTĖ 🌈 VAI-VO-RYKŠ-TĖ|KAKTUSAS 🌵 KAK-TU-SAS|LAPAS 🍃 LA-PAS|TULPĖ 🌷 TUL-PĖ|DRAMBLYS 🐘 DRAMB-LYS|BEŽDŽIONĖ 🐒 BEŽ-DŽIO-NĖ|PINGVINAS 🐧 PING-VI-NAS|VĖŽLYS 🐢 VĖŽ-LYS|GYVATĖ 🐍 GY-VA-TĖ|BANGINIS 🐳 BAN-GI-NIS|DELFINAS 🐬 DEL-FI-NAS|SKRUZDĖLĖ 🐜 SKRUZ-DĖ-LĖ|GAIDYS 🐓 GAI-DYS|VIŠČIUKAS 🐥 VIŠ-ČIU-KAS|PAUKŠTIS 🐦 PAUKŠ-TIS|TIGRAS 🐯 TIG-RAS|PANDA 🐼 PAN-DA|KENGŪRA 🦘 KEN-GŪ-RA|KROKODILAS 🐊 KRO-KO-DI-LAS|DINOZAURAS 🦕 DI-NO-ZAU-RAS|RYKLYS 🦈 RYK-LYS|KRABAS 🦀 KRA-BAS|KARŪNA 👑 KA-RŪ-NA|ROBOTAS 🤖 RO-BO-TAS|GITARA 🎸 GI-TA-RA|BŪGNAS 🥁 BŪG-NAS|VARPAS 🔔 VAR-PAS|ŽVAKĖ 🕯️ ŽVA-KĖ|PALAPINĖ ⛺ PA-LA-PI-NĖ|TILTAS 🌉 TIL-TAS`.split('|').map(s=>{const[w,e,y]=s.split(' ');return{w,e,sy:y.split('-')}});
 const BW=Object.fromEntries(WORDS.map(x=>[x.w,x]));
 const LN={A:'a',Ą:'nosinė a',B:'bė',C:'cė',Č:'čė',D:'dė',E:'e',Ę:'nosinė e',Ė:'ė',F:'ef',G:'gė',H:'ha',I:'i',Į:'nosinė i',Y:'ilgoji i',J:'jot',K:'ka',L:'el',M:'em',N:'en',O:'o',P:'pė',R:'er',S:'es',Š:'eš',T:'tė',U:'u',Ų:'nosinė u',Ū:'ilgoji u',V:'vė',Z:'zė',Ž:'žė'};
-const EX={A:'ANTIS',B:'BITĖ',D:'DUONA',E:'EŽYS',G:'GĖLĖ',J:'JŪRA',K:'KATĖ',L:'LAPĖ',M:'MEŠKA',N:'NAMAS',O:'OŽKA',P:'PELĖ',R:'ROŽĖ',S:'SAULĖ',T:'TORTAS',U:'UGNIS',V:'VILKAS'};
-const SIMPLE=Object.keys(EX);
-const PAIR={Š:'S',S:'Š',Ž:'Z',Z:'Ž',Č:'C',C:'Č',E:'Ė'};
-const SENT=[['Katė miega.','🐱💤','🐶💤','🐱🍽️'],['Šuo bėga.','🐶💨','🐱💨','🐶💤'],['Žuvis plaukia.','🐟🌊','🐦☁️','🐟🍽️'],['Saulė šviečia.','☀️','🌧️','🌙'],['Lyja lietus.','🌧️','☀️','❄️'],['Mama skaito knygą.','👩📖','👩🍳','👨📖'],['Vaikas valgo obuolį.','🧒🍎','🧒🍌','🐶🍎'],['Ant medžio tupi pelėda.','🌳🦉','🏠🦉','🌳🐿️'],['Mergaitė žaidžia su kamuoliu.','👧⚽','👧📖','👦⚽'],['Sninga, šalta.','❄️⛄','☀️🏖️','🌧️☂️'],['Bitė skrenda prie gėlės.','🐝🌸','🦋🌸','🐝🍯'],['Tėtis vairuoja mašiną.','👨🚗','👨🚲','👩🚗']];
-const GAP=[['Katė geria ___.','🐱🥛','pieną','knygą','mašiną'],['Paukštis ___ danguje.','🐦☁️','skrenda','plaukia','miega'],['Žuvis plaukia ___.','🐟🌊','vandenyje','medyje','lovoje'],['Žiemą krenta ___.','❄️','sniegas','obuolys','kamuolys'],['Aš skaitau ___.','📖','knygą','duoną','saulę'],['Naktį danguje šviečia ___.','🌙','mėnulis','lova','sūris'],['Bitė renka ___.','🐝🍯','medų','sniegą','batus'],['Šuo graužia ___.','🐶🦴','kaulą','knygą','debesį'],['Ant medžio auga ___.','🌳🍎','obuoliai','batai','žuvys'],['Vakare aš einu ___.','🛏️','miegoti','plaukti','skristi'],['Varlė ___ į vandenį.','🐸','šoka','skraido','skaito'],['Mama kepa ___.','👩🎂','tortą','lietų','ratą']];
+const EX={A:'ANTIS',B:'BITĖ',D:'DUONA',E:'EŽYS',G:'GĖLĖ',J:'JŪRA',K:'KATĖ',L:'LAPĖ',M:'MEŠKA',N:'NAMAS',O:'OŽKA',P:'PELĖ',R:'ROŽĖ',S:'SAULĖ',T:'TORTAS',U:'UGNIS',V:'VILKAS',Š:'ŠUO',Ž:'ŽUVIS',Č:'ČESNAKAS',C:'CITRINA',Z:'ZEBRAS'};
+const SIMPLE=['A','B','D','E','G','J','K','L','M','N','O','P','R','S','T','U','V'];
+const PAIR={Š:'S',S:'Š',Ž:'Z',Z:'Ž',Č:'C',C:'Č',E:'Ė',Ė:'E',Ū:'U',U:'Ū',Y:'I',I:'Y',Ą:'A',A:'Ą',Ę:'E',Į:'I',Ų:'U'};
+const SPEC='ŠŽČĖŪYĄĘĮŲ';
+const ltrSay=x=>EX[x]?`${LN[x]}. ${lc(EX[x])}.`:`${LN[x]}.`;
+/* tk: n items from a pool, repeating the pool only if it is too small */
+const tk=(a,n)=>{let o=[];while(o.length<n&&a.length)o=o.concat(sh(a));return o.slice(0,n)};
+const SENT1=[['Katė miega.','🐱💤','🐶💤','🐱🍽️'],['Šuo bėga.','🐶💨','🐱💨','🐶💤'],['Saulė šviečia.','☀️','🌧️','🌙'],['Lyja lietus.','🌧️','☀️','❄️'],['Žuvis plaukia.','🐟🌊','🐦☁️','🐟🍽️'],['Paukštis skrenda.','🐦☁️','🐟🌊','🐦💤'],['Kūdikis verkia.','👶😭','👶😴','👵😭'],['Mama juokiasi.','👩😂','👩😭','👨😂'],['Varlė šoka.','🐸⬆️','🐸💤','🐰⬆️'],['Vaikas miega.','🧒💤','🧒⚽','🐱💤']];
+const SENT2=[['Mama skaito knygą.','👩📖','👩🍳','👨📖'],['Vaikas valgo obuolį.','🧒🍎','🧒🍌','🐶🍎'],['Tėtis vairuoja mašiną.','👨🚗','👨🚲','👩🚗'],['Sninga, šalta.','❄️⛄','☀️🏖️','🌧️☂️'],['Mergaitė valgo ledus.','👧🍦','👧🍕','👦🍦'],['Šuo graužia kaulą.','🐶🦴','🐱🦴','🐶⚽'],['Berniukas spiria kamuolį.','👦⚽','👦📖','👧⚽'],['Bobutė mezga.','👵🧶','👵📖','👴🧶'],['Senelis žvejoja.','👴🎣','👴🚲','👦🎣'],['Katė geria pieną.','🐱🥛','🐱🐟','🐶🥛'],['Tėtis važiuoja dviračiu.','👨🚲','👨🚗','👩🚲']];
+const SENT3=[['Ant medžio tupi pelėda.','🌳🦉','🏠🦉','🌳🐿️'],['Mergaitė žaidžia su kamuoliu.','👧⚽','👧📖','👦⚽'],['Bitė skrenda prie gėlės.','🐝🌸','🦋🌸','🐝🍯'],['Kiškis valgo morką darže.','🐰🥕','🐰🍎','🐻🥕'],['Laivas plaukia per jūrą.','⛵🌊','🚂🌲','✈️☁️'],['Žiemą vaikai lipdo senį besmegenį.','⛄❄️','🏖️☀️','🍂🌧️'],['Vasarą mes maudomės ežere.','🏊☀️','⛷️❄️','📚✏️'],['Meškiukas miega lovoje.','🧸🛏️','🧸🚗','🐱🛏️'],['Ant stalo stovi tortas su žvakutėmis.','🎂🕯️','🍕🧀','🍞🥛'],['Gaidys rytą garsiai gieda.','🐓🌅','🐓🌙','🐶🌅'],['Lėktuvas skrenda virš debesų.','✈️☁️','🚗🌳','⛵🌊']];
+const SENT=[...SENT1,...SENT2,...SENT3];
+const GAPE=[['Katė geria ___.','🐱🥛','pieną','knygą','mašiną'],['Paukštis ___ danguje.','🐦☁️','skrenda','plaukia','miega'],['Žuvis plaukia ___.','🐟🌊','vandenyje','medyje','lovoje'],['Žiemą krenta ___.','❄️','sniegas','obuolys','kamuolys'],['Aš skaitau ___.','📖','knygą','duoną','saulę'],['Naktį danguje šviečia ___.','🌙','mėnulis','lova','sūris'],['Bitė renka ___.','🐝🍯','medų','sniegą','batus'],['Šuo graužia ___.','🐶🦴','kaulą','knygą','debesį'],['Ant medžio auga ___.','🌳🍎','obuoliai','batai','žuvys'],['Vakare aš einu ___.','🛏️','miegoti','plaukti','skristi'],['Varlė ___ į vandenį.','🐸','šoka','skraido','skaito'],['Mama kepa ___.','👩🎂','tortą','lietų','ratą']];
+const GAPM=[['Karvė duoda ___.','🐄🥛','pieno','sniego','ledų'],['Višta deda ___.','🐔🥚','kiaušinius','obuolius','batus'],['Kiškis mėgsta ___.','🐰🥕','morkas','žuvis','akmenis'],['Kai lyja, imu ___.','☂️','skėtį','šaukštą','kamuolį'],['Žiemą mūviu ___.','🧤','pirštines','sandalus','akinius'],['Gimtadienio proga gavau ___.','🎁','dovaną','sniegą','lietų'],['Meška mėgsta saldų ___.','🐻🍯','medų','akmenį','sniegą'],['Mašina važiuoja ___.','🚗','keliu','dangumi','vandeniu'],['Rytą saulė ___.','🌅','teka','miega','plaukia'],['Skruzdėlė yra labai ___.','🐜','maža','didelė','šlapia'],['Laivas plaukia ___.','⛵🌊','jūra','keliu','dangumi'],['Gėlės kvepia ___.','🌸','gražiai','garsiai','šlapiai']];
+const GAPH=[['Aš valgau sriubą ___.','','šaukštu','batu','debesiu'],['Naktį žmonės ___.','','miega','plaukia','skraido'],['Gydytojas gydo ___.','','ligonius','mašinas','gėles'],['Mokykloje vaikai ___.','','mokosi','miega','skraido'],['Rudenį nuo medžių krenta ___.','','lapai','batai','žuvys'],['Pavasarį pražysta ___.','','gėlės','batai','lėkštės'],['Ūkininkas melžia ___.','','karvę','žuvį','mašiną'],['Gaisrininkai gesina ___.','','gaisrą','sniegą','dangų'],['Virtuvėje mama verda ___.','','sriubą','batus','knygą'],['Kai šalta, apsivelku ___.','','striukę','sriubą','lėkštę']];
+const GAPG=[['Aš ___ į mokyklą.','','einu','eini','eina'],['Tu gražiai ___.','','dainuoji','dainuoju','dainuoja'],['Mes ___ futbolą.','','žaidžiame','žaidžiu','žaidžia'],['Katė ___ pieną.','','geria','geriu','geriame'],['Aš turiu dvi ___.','','rankas','ranka','ranką'],['Vaikai ___ kieme.','','žaidžia','žaidžiu','žaidi'],['Aš matau ___ katę.','','juodą','juoda','juodos'],['Mama ___ pyragą.','','kepa','kepu','kepame'],['Aš ___ septynerių metų.','','esu','yra','esame'],['Ant stalo guli trys ___.','','obuoliai','obuolys','obuolį']];
+const GAP=[...GAPE,...GAPM,...GAPH,...GAPG];
 
-const L=[
- {t:'Raidžių draugai',d:'Didžioji ir mažoji',g:'Aa',make:n=>sh(SIMPLE).slice(0,n).map(x=>{const w=BW[EX[x]];return{k:'pick',big:x,cls:'let',sub:`${w.e} <em>${lc(x)}</em>${esc(lc(w.w).slice(1))}`,q:'Rask mažąją raidę',say:`${LN[x]}. ${lc(w.w)}.`,auto:1,opts:sh([x,...oth(SIMPLE,[x],3)]).map(lc),ans:lc(x)}})},
- {t:'Pirmasis garsas',d:'Kokia raide prasideda?',g:'K?',make:n=>sh(WORDS.filter(w=>SIMPLE.includes(w.w[0]))).slice(0,n).map(w=>{const f=w.w[0];return{k:'pick',big:w.e,sub:'',q:'Kokia raide prasideda žodis?',say:lc(w.w),auto:1,opts:sh([f,...oth(SIMPLE,[f],2)]),ans:f,reveal:w.w,after:lc(w.w)}})},
- {t:'Ypatingos raidės',d:'Š, Ž, Č, Ė…',g:'Š',make:n=>sh(['ŠUO','ŠIRDIS','ŽUVIS','ŽIRAFA','ŽVAIGŽDĖ','ČESNAKAS','CITRINA','SAULĖ','SŪRIS','SNIEGAS','EŽYS','EGLĖ','ZEBRAS','SRAIGĖ']).slice(0,n).map(k=>{const w=BW[k],f=k[0];return{k:'pick',big:w.e,sub:'',q:'Kokia raide prasideda žodis?',say:lc(k),auto:1,opts:sh([f,PAIR[f],...oth([...'ŠŽČSZCEĖ'],[f,PAIR[f]],1)]),ans:f,reveal:k,after:lc(k)}})},
- {t:'Skiemenys',d:'Dvi raidės kartu',g:'ma',make:n=>{const C=[...'MLSTKRNPDVŠŽ'],V=[...'AOEIUĖ'],seen=new Set,out=[];while(out.length<n){const c=C[Math.floor(R()*C.length)],v=V[Math.floor(R()*V.length)];if(seen.has(c+v))continue;seen.add(c+v);const c2=oth(C,[c],1)[0],v2=oth(V,[v],1)[0];out.push({k:'pick',big:`${c} + ${v}`,cls:'word',sub:'',q:'Kaip skaitysi kartu?',say:`${LN[c]}, ${LN[v]}`,auto:1,opts:sh([c+v,v+c,c2+v,c+v2]),ans:c+v,after:lc(c+v)})}return out}},
- {t:'Žodis iš skiemenų',d:'Sudėk skiemenis',g:'ka·tė',make:n=>sh(WORDS.filter(w=>w.sy.length>1&&w.sy.length<4&&w.w.length<9)).slice(0,n).map(w=>{const ds=oth(WORDS.flatMap(x=>x.sy),w.sy,1);return{k:'build',big:w.e,units:w.sy,tiles:sh([...w.sy,...ds]),say:lc(w.w),auto:1,q:'Sudėk žodį iš skiemenų',after:lc(w.w)}})},
- {t:'Perskaityk ir rask',d:'Žodis ir paveikslėlis',g:'📖',make:n=>sh(WORDS).slice(0,n).map(w=>({k:'pick',big:esc(w.w),cls:'word',sub:'',q:'Perskaityk. Kas tai?',say:lc(w.w),auto:0,em:1,opts:sh([w.e,...oth(WORDS.map(x=>x.e),[w.e],3)]),ans:w.e,after:lc(w.w)}))},
- {t:'Raidžių dėlionė',d:'Sudėk žodį iš raidžių',g:'A·K·I·S',make:n=>sh(WORDS.filter(w=>w.w.length<=5)).slice(0,n).map(w=>({k:'build',big:w.e,units:[...w.w],tiles:sh([...w.w]),say:lc(w.w),auto:1,q:'Sudėk žodį iš raidžių',after:lc(w.w)}))},
- {t:'Sakiniai',d:'Perskaityk ir parodyk',g:'Aa.',make:n=>sh(SENT).slice(0,n).map(s=>({k:'pick',big:esc(s[0]),cls:'sent',sub:'',q:'Kuris paveikslėlis tinka?',say:s[0],auto:0,em:1,opts:sh(s.slice(1)),ans:s[1],after:s[0]}))},
- {t:'Trūkstamas žodis',d:'Užbaik sakinį',g:'___',make:n=>sh(GAP).slice(0,n).map(s=>({k:'pick',big:esc(s[0]),cls:'sent',sub:s[1],q:'Kuris žodis tinka?',say:s[0].replace('___','…'),auto:0,sm:1,opts:sh(s.slice(2)),ans:s[2],after:s[0].replace('___',s[2])}))}
+/* task makers */
+const pickW=(w,opts,q,ex)=>Object.assign({k:'pick',big:w.e,sub:'',q,say:lc(w.w),auto:1,opts,after:lc(w.w)},ex||{});
+const LP=[[...'AOMLKS'],[...'EIUNRT'],[...'BDPVGJ'],[...'ŠŽČĖŪYCZ']],ALLL=LP.flat();
+function letterTasks(n,v){
+  if(v<4){const pool=LP[v],dis=v<2?[...LP[0],...LP[1]]:v===2?[...LP[2],...LP[0]]:LP[3];
+    return tk(pool,n).map(x=>{const ew=EX[x]&&BW[EX[x]];return{k:'pick',big:x,cls:'let',sub:ew?`${ew.e} <em>${lc(x)}</em>${esc(lc(ew.w).slice(1))}`:'',q:'Rask mažąją raidę',say:ltrSay(x),auto:1,opts:sh([x,...oth(dis,[x],v<2?2:3)]).map(lc),ans:lc(x)}})}
+  return tk(ALLL,n).map(x=>{const pr=PAIR[x]&&ALLL.includes(PAIR[x])?[PAIR[x]]:[];return{k:'pick',big:lc(x),cls:'let',sub:'',q:'Rask didžiąją raidę',say:ltrSay(x),auto:1,opts:sh([x,...pr,...oth(ALLL,[x,...pr],3-pr.length)]),ans:x}})}
+function firstTasks(n,v){
+  const S=WORDS.filter(w=>SIMPLE.includes(w.w[0]));
+  if(v===3)return tk(WORDS.filter(w=>w.w.length<=6),n).map(w=>{const f=w.w[w.w.length-1];return pickW(w,sh([f,...oth([...'ASĖIOU'],[f],2)]),'Kokia raide baigiasi žodis?',{ans:f,reveal:w.w,last:1})});
+  if(v===4)return tk(WORDS,n).map(w=>{const f=w.w[0],pr=PAIR[f]?[PAIR[f]]:[];return pickW(w,sh([f,...pr,...oth(ALLL,[f,...pr],3-pr.length)]),'Kokia raide prasideda žodis?',{ans:f,reveal:w.w})});
+  const pool=v===0?S.filter(w=>w.w.length<=4):v===1?S.filter(w=>w.w.length<=6):S;
+  return tk(pool,n).map(w=>{const f=w.w[0];return pickW(w,sh([f,...oth(SIMPLE,[f],v<2?2:3)]),'Kokia raide prasideda žodis?',{ans:f,reveal:w.w})})}
+function missTask(w,nopt){
+  const ix=[...w.w].map((c,i)=>SPEC.includes(c)?i:-1).filter(i=>i>=0),i=ix[Math.floor(R()*ix.length)],ch=w.w[i],pr=PAIR[ch];
+  const opts=sh([ch,pr,...oth([...'AEIUSZCĖŪYŠŽČ'],[ch,pr],nopt-2)]);
+  return pickW(w,opts,'Kurios raidės trūksta?',{big:`${esc(w.w.slice(0,i))}<span class="gap">?</span>${esc(w.w.slice(i+1))}`,cls:'word',sub:w.e,ans:ch,fix:`${esc(w.w.slice(0,i))}<em>${esc(ch)}</em>${esc(w.w.slice(i+1))}`})}
+function specTasks(n,v){
+  const st=fs=>tk(WORDS.filter(w=>fs.includes(w.w[0])),n).map(w=>{const f=w.w[0];return pickW(w,sh([f,PAIR[f],...oth([...'ŠŽČSZCEĖ'],[f,PAIR[f]],1)]),'Kokia raide prasideda žodis?',{ans:f,reveal:w.w})});
+  if(v===0)return st('SŠ');if(v===1)return st('ZŽČC');if(v===2)return st('ŠŽČSZCEĖ');
+  const has=WORDS.filter(w=>[...w.w].some(c=>SPEC.includes(c)));
+  return tk(v===3?has.filter(w=>w.w.length<=6):has.filter(w=>w.w.length>5),n).map(w=>missTask(w,v===3?3:4))}
+function sylTasks(n,v){
+  if(v===4){const pool=WORDS.filter(w=>w.sy.length>1),firsts=[...new Set(pool.map(w=>w.sy[0]))];
+    return tk(pool,n).map(w=>pickW(w,sh([w.sy[0],...oth(firsts,[w.sy[0]],3)]),'Kuo prasideda žodis?',{ans:w.sy[0],sm:0,cls:''}))}
+  const C=[...(v===0?'MLSK':v===1?'MLSTKRNP':'MLSTKRNPDVŠŽ')],V=[...(v===0?'AO':v===1?'AOEIU':'AOEIUĖ')],seen=new Set,out=[];let guard=0;
+  while(out.length<n&&guard++<500){const c=C[Math.floor(R()*C.length)],vv=V[Math.floor(R()*V.length)];
+    if(v===3){const c3=oth(C,[c],1)[0],a=c+vv+c3;if(seen.has(a))continue;seen.add(a);
+      out.push({k:'pick',big:`${c} + ${vv} + ${c3}`,cls:'word',sub:'',q:'Kaip skaitysi kartu?',say:[LN[c],LN[vv],LN[c3]],auto:1,opts:sh([a,c3+vv+c,vv+c+c3,c+c3+vv]),ans:a,after:lc(a)});continue}
+    if(seen.has(c+vv))continue;seen.add(c+vv);const c2=oth(C,[c],1)[0],v2=oth(V,[vv],1)[0];
+    out.push({k:'pick',big:`${c} + ${vv}`,cls:'word',sub:'',q:'Kaip skaitysi kartu?',say:`${LN[c]}, ${LN[vv]}`,auto:1,opts:sh(v===0?[c+vv,vv+c,c2+vv]:[c+vv,vv+c,c2+vv,c+v2]),ans:c+vv,after:lc(c+vv)})}
+  return out}
+function buildSy(n,v){
+  const f=[w=>w.sy.length===2,w=>w.sy.length===2,w=>w.sy.length>1&&w.sy.length<4,w=>w.sy.length===3,w=>w.sy.length>=4||(w.sy.length===3&&w.w.length>=8)][v],nd=[0,1,1,2,2][v],all=WORDS.flatMap(x=>x.sy);
+  return tk(WORDS.filter(f),n).map(w=>({k:'build',big:w.e,units:w.sy,tiles:sh([...w.sy,...oth(all,w.sy,nd)]),say:lc(w.w),auto:1,q:'Sudėk žodį iš skiemenų',after:lc(w.w)}))}
+function readTasks(n,v){
+  if(v===4)return tk(WORDS.filter(w=>w.w.length<=7),n).map(w=>{const sim=WORDS.filter(x=>x.w[0]===w.w[0]&&x!==w).map(x=>x.w);const d=oth(sim,[w.w],2);const ds=d.concat(oth(WORDS.map(x=>x.w),[w.w,...d],2-d.length));
+    return{k:'pick',big:w.e,sub:'',q:'Kuris žodis tinka paveikslėliui?',say:lc(w.w),auto:0,sm:1,opts:sh([w.w,...ds]),ans:w.w,after:lc(w.w)}});
+  const pool=v===0?WORDS.filter(w=>w.w.length<=4):v===1?WORDS.filter(w=>w.w.length<=5):WORDS,no=v===0?2:3;
+  return tk(pool,n).map(w=>{let ds;if(v===3){const sim=WORDS.filter(x=>x.w[0]===w.w[0]&&x!==w).map(x=>x.e);ds=oth(sim,[w.e],3);ds=ds.concat(oth(WORDS.map(x=>x.e),[w.e,...ds],3-ds.length))}else ds=oth(WORDS.map(x=>x.e),[w.e],no);
+    return{k:'pick',big:esc(w.w),cls:'word',sub:'',q:'Perskaityk. Kas tai?',say:lc(w.w),auto:0,em:1,opts:sh([w.e,...ds]),ans:w.e,after:lc(w.w)}})}
+function spellTasks(n,v){
+  const f=[w=>w.w.length<=4,w=>w.w.length===5,w=>w.w.length===6,w=>w.w.length<=5,w=>w.w.length>=7&&w.w.length<=8][v],nd=[0,0,0,2,1][v];
+  return tk(WORDS.filter(f),n).map(w=>({k:'build',big:w.e,units:[...w.w],tiles:sh([...w.w,...oth([...'AEIOUSKLMNRTĖŠ'],[...w.w],nd)]),say:lc(w.w),auto:1,q:'Sudėk žodį iš raidžių',after:lc(w.w)}))}
+function sentTasks(n,v){
+  const bank=[SENT1,SENT2,SENT3,[...SENT1,...SENT2],SENT3][v];
+  if(v<3)return tk(bank,n).map(s=>({k:'pick',big:esc(s[0]),cls:'sent',sub:'',q:'Kuris paveikslėlis tinka?',say:s[0],auto:0,em:1,opts:sh(s.slice(1)),ans:s[1],after:s[0]}));
+  return tk(bank,n).map(s=>({k:'pick',big:s[1],sub:'',q:'Kuris sakinys tinka?',say:s[0],auto:0,sm:1,opts:sh([s[0],...oth(bank.map(x=>x[0]),[s[0]],2)]),ans:s[0],after:s[0]}))}
+function gapTasks(n,v){
+  const bank=[GAPE,GAPM,GAPH,GAPG,GAP][v];
+  return tk(bank,n).map(s=>({k:'pick',big:esc(s[0]),cls:'sent',sub:v===4?'':s[1],q:'Kuris žodis tinka?',say:s[0].replace('___','…'),auto:0,sm:1,opts:sh(s.slice(2)),ans:s[2],after:s[0].replace('___',s[2])}))}
+
+/* games: each has 5 levels, from easy to hard */
+const GAMES=[
+ {t:'Raidžių draugai',g:'Aa',make:letterTasks,ds:['Raidės A, O, M, L, K, S','Raidės E, I, U, N, R, T','Raidės B, D, P, V, G, J','Š, Ž, Č, Ė, Ū, Y','Rask didžiąją raidę']},
+ {t:'Pirmasis garsas',g:'K?',make:firstTasks,ds:['Trumpi žodžiai','Ilgesni žodžiai','Keturi atsakymai','Kokia raide baigiasi?','Visos raidės']},
+ {t:'Ypatingos raidės',g:'Š',make:specTasks,ds:['S ar Š?','Z ar Ž, C ar Č?','Visos ypatingos','Kurios raidės trūksta?','Trūksta raidės ilgame žodyje']},
+ {t:'Skiemenys',g:'ma',make:sylTasks,ds:['Dvi raidės: ma, lo','Daugiau raidžių','Visi skiemenys','Trys raidės: mas, kar','Kuo prasideda žodis?']},
+ {t:'Žodis iš skiemenų',g:'ka·tė',make:buildSy,ds:['Du skiemenys','Su vienu nereikalingu','Du ar trys skiemenys','Trys skiemenys','Ilgi žodžiai']},
+ {t:'Perskaityk ir rask',g:'📖',make:readTasks,ds:['Trumpi žodžiai','Penkios raidės','Visi žodžiai','Panašūs žodžiai','Rask žodį paveikslėliui']},
+ {t:'Raidžių dėlionė',g:'A·K·I·S',make:spellTasks,ds:['Trumpi žodžiai','Penkios raidės','Šešios raidės','Su nereikalingomis raidėmis','Ilgi žodžiai']},
+ {t:'Sakiniai',g:'Aa.',make:sentTasks,ds:['Du žodžiai','Trys žodžiai','Ilgesni sakiniai','Rask sakinį paveikslėliui','Ilgas sakinys paveikslėliui']},
+ {t:'Trūkstamas žodis',g:'___',make:gapTasks,ds:['Su paveikslėliu','Sunkesni','Be paveikslėlio','Kuris žodis taisyklingas?','Viskas kartu']}
 ];
-const STK=['🦊','🐻','🦉','🐸','🦋','🦁','🐬','🦄','🐉'];
+const NL=5,NT=[6,6,7,8,8];
+const L=GAMES.flatMap((g,gi)=>g.ds.map((d,j)=>({t:g.t,d,g:g.g,gi,j,make:n=>g.make(n,j)})));
+const lbl=i=>`${L[i].t}, ${L[i].j+1} lygis`;
+const isOpen=(p,i)=>{const g=L[i].gi,j=L[i].j;if(j>0)return (p.stars[i-1]||0)>0;if(g===0)return true;for(let k=0;k<NL;k++)if((p.stars[(g-1)*NL+k]||0)>0)return true;return false};
+const STK=[...'🦊🐻🦉🐸🦋🦁🐬🦄🐉🐼🐯🐨🐵🐧🐙🌈⭐🌙🌞⚡🍓🍒🍉🍍🥝🚀🚂🚁⛵🚲🎈🎁🎀🧸🪁🌸🌻🌷🌹🍀👑💎🏆🎨🦚'.replace(/\ufe0f/g,'')].filter(c=>!/[\u200d]/.test(c));
 const AVS=['🦊','🐻','🐰','🐱','🦄','🐸','🐼','🐯','🐨','🦁','👩','👧'];
 const PRAISE=['Puiku!','Šaunu!','Nuostabu!','Labai gerai!','Valio!','Bravo!','Super!','Taip ir toliau!','Tu skaitai vis geriau!'];
 const OOPS=['Beveik! Pabandyk dar.','Nieko tokio, bandyk dar kartą.','Pagalvok dar truputį.'];
@@ -273,7 +348,8 @@ const KEY='skaitukas-v1';
 let PL={},meId=null,SND=true,VM='auto';
 try{PL=JSON.parse(localStorage.getItem(KEY))||{};meId=localStorage.getItem(KEY+'-me');SND=localStorage.getItem(KEY+'-snd')!=='0';VM=localStorage.getItem(KEY+'-vm')||'auto'}catch(e){}
 const lsSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(PL));localStorage.setItem(KEY+'-me',meId||'');localStorage.setItem(KEY+'-snd',SND?'1':'0');localStorage.setItem(KEY+'-vm',VM)}catch(e){}};
-const clean=r=>{if(!r||typeof r!=='object'||typeof r.id!=='string')return null;const st={};if(r.stars&&typeof r.stars==='object')for(const k in r.stars){const v=Number(r.stars[k]);if(v>=0&&v<=3&&/^\d$/.test(k))st[k]=v}return{id:r.id.slice(0,24),name:String(r.name||'?').slice(0,16),av:String(r.av||'🦊').slice(0,8),stars:st,pts:Math.max(0,Number(r.pts)||0),day:String(r.day||''),streak:Math.max(0,Number(r.streak)||0),cw:Math.max(0,Number(r.cw)||0),del:!!r.del,at:Number(r.at)||0}};
+const clean=r=>{if(!r||typeof r!=='object'||typeof r.id!=='string')return null;const st={},old=!(Number(r.sv)>=2);if(r.stars&&typeof r.stars==='object')for(const k in r.stars){const v=Number(r.stars[k]);if(!(v>=0&&v<=3)||!/^\d{1,2}$/.test(k))continue;const nk2=old?(+k)*5:+k;if(nk2<45)st[nk2]=v}return{id:r.id.slice(0,24),name:String(r.name||'?').slice(0,16),av:String(r.av||'🦊').slice(0,8),stars:st,pts:Math.max(0,Number(r.pts)||0),day:String(r.day||''),streak:Math.max(0,Number(r.streak)||0),cw:Math.max(0,Number(r.cw)||0),cwl:Math.min(4,Math.max(0,Number(r.cwl)||0)),sv:2,del:!!r.del,at:Number(r.at)||0}};
+for(const k in PL){const c=clean(PL[k]);if(c)PL[k]=c;else delete PL[k]}
 const alive=()=>Object.values(PL).filter(p=>p&&!p.del);
 const me=()=>meId&&PL[meId]&&!PL[meId].del?PL[meId]:null;
 let col=null,wq={};
@@ -292,8 +368,8 @@ const nk=s=>String(s).trim().toLocaleLowerCase('lt').replace(/[.!?…,\s]+$/,'')
 function loadSpr(){if(sprTry)return;sprTry=true;(window.VLADAS?Promise.resolve([VLADAS.j,Uint8Array.from(atob(VLADAS.b),c=>c.charCodeAt(0)).buffer]):Promise.all([fetch('voice/vladas.json').then(r=>r.json()),fetch('voice/vladas.mp3').then(r=>r.arrayBuffer())])).then(([j,ab])=>{SPR=j;ac=ac||new(window.AudioContext||window.webkitAudioContext)();return new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))}).then(b=>{sprBuf=b;voiceUI();if(!$('#vbox').hidden)renderV()}).catch(()=>{})}
 function stopL(){CUR.forEach(x=>{try{x.stop()}catch(e){}});CUR=[]}
 function say(t){if(!SND||!t)return;const parts=Array.isArray(t)?t:[t];
-  if((VM==='mine'||VM==='auto')&&hasMine()){playMine(parts);return}
-  if(sprBuf&&(VM==='liepa'||VM==='auto'||(!ctts&&!ltv))&&parts.every(x=>SPR[nk(x)])){try{if(ac.state!=='running')ac.resume();stopL();try{speechSynthesis.cancel()}catch(e){}let at=ac.currentTime+.05;CUR=parts.map(x=>{const[st,d]=SPR[nk(x)];const src=ac.createBufferSource();src.buffer=sprBuf;src.connect(ac.destination);src.start(at,Math.max(0,st-.02),d+.1);at+=d+.15;return src})}catch(e){}return}
+  if((VM==='mine'||VM==='auto')&&hasMine()&&parts.some(x=>REC[nk(x)]||(sprBuf&&SPR&&SPR[nk(x)]))){playMine(parts);return}
+  if(sprBuf&&(VM==='liepa'||VM==='auto'||(!ctts&&!ltv))&&parts.every(x=>SPR[nk(x)])){sayTok++;try{if(ac.state!=='running')ac.resume();stopL();try{speechSynthesis.cancel()}catch(e){}let at=ac.currentTime+.05;CUR=parts.map(x=>{const[st,d]=SPR[nk(x)];const src=ac.createBufferSource();src.buffer=sprBuf;src.connect(ac.destination);src.start(at,Math.max(0,st-.02),d+.1);at+=d+.15;return src})}catch(e){}return}
   t=parts.join(' ');stopL();const useC=ctts&&(VM==='claude'||VM==='auto'||VM==='liepa'||!ltv)&&!(VM==='phone'&&ltv);try{if(!useC&&ltv){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=ltv;u.lang=ltv.lang;u.rate=.8;speechSynthesis.speak(u)}else if(useC){ctts.speak(t,{language:'lt',rate:.85}).catch(()=>{})}}catch(e){}}
 let ac=null;
 function tone(fs,d=.13,type='triangle'){if(!SND)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+i*d);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+i*d+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*d+d*1.6);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*d);o.stop(ac.currentTime+i*d+d*2)})}catch(e){}}
@@ -314,7 +390,7 @@ function renderWho(){
 }
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p){meId=b.dataset.p;lsSave();tone([700]);goMap()}else if(b.dataset.del){if(b.dataset.sure){const p=PL[b.dataset.del];p.del=true;persist(p);if(meId===p.id)meId=null;renderWho()}else{b.dataset.sure=1;b.textContent='Tikrai?';b.style.color='var(--acc)'}}});
 $('#avs').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(b){newAv=b.dataset.av;renderWho()}});
-$('#pform').addEventListener('submit',e=>{e.preventDefault();const n=$('#pname').value.trim();if(!n){$('#pname').focus();$('#pname').classList.add('shake');setTimeout(()=>$('#pname').classList.remove('shake'),400);return}const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,16),av:newAv,stars:{},pts:0,day:'',streak:0,del:false,at:0};$('#pname').value='';meId=p.id;persist(p);goMap()});
+$('#pform').addEventListener('submit',e=>{e.preventDefault();const n=$('#pname').value.trim();if(!n){$('#pname').focus();$('#pname').classList.add('shake');setTimeout(()=>$('#pname').classList.remove('shake'),400);return}const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,16),av:newAv,sv:2,cwl:0,stars:{},pts:0,day:'',streak:0,del:false,at:0};$('#pname').value='';meId=p.id;persist(p);goMap()});
 
 function goMap(){if(!me()){renderWho();show('who');return}renderMap();show('map')}
 function renderMap(){
@@ -324,13 +400,18 @@ function renderMap(){
   const yd=today(new Date(Date.now()-864e5)),live=p.day===today()||p.day===yd;
   $('#mestreak').textContent='🔥 '+(live?p.streak:0);$('#mestreak').title='Dienos iš eilės';$('#mecw').textContent='🧩 '+(p.cw||0);
   $('#sndbtn').innerHTML=`<svg><use href="#${SND?'spk':'mute'}"/></svg>`;
-  const next=L.findIndex((_,i)=>!p.stars[i]);
-  $('#greet').textContent=next<0?`${p.name}, tu įveikei visus lygius! Gali rinkti auksinius lipdukus.`:next===0?`Labas, ${p.name}! Pradėkime nuo raidžių.`:`Labas, ${p.name}! Šiandien laukia ${next+1} lygis.`;
-  $('#path').innerHTML=L.map((l,i)=>{const s=p.stars[i]||0,open=i===0||p.stars[i-1]>0;return`<button class="node ${s?'done':open?'open':'lock'}" data-l="${i}" ${open?'':'aria-disabled="true"'}><span class="disc">${open?l.g:'🔒'}</span><span><b>${i+1}. ${l.t}</b><small>${l.d}</small><span class="stars">${starStr(s)}</span></span></button>`}).join('');
+  const next=L.findIndex((_,i)=>!p.stars[i]&&isOpen(p,i));
+  $('#greet').textContent=next<0?`${p.name}, tu įveikei visus lygius! Gali rinkti auksinius lipdukus.`:next===0?`Labas, ${p.name}! Pradėkime nuo raidžių.`:`Labas, ${p.name}! Laukia „${L[next].t}“, ${L[next].j+1} lygis.`;
+  $('#path').innerHTML=GAMES.map((g,gi)=>{const ix=[0,1,2,3,4].map(j=>gi*NL+j),dn=ix.filter(i=>p.stars[i]).length,st=ix.reduce((a,i)=>a+(p.stars[i]||0),0),open=isOpen(p,gi*NL);return`<button class="node ${dn===NL?'done':open?'open':'lock'}" data-g="${gi}" ${open?'':'aria-disabled="true"'}><span class="disc">${open?g.g:'🔒'}</span><span><b>${gi+1}. ${g.t}</b><small>Įveikta ${dn} iš ${NL} lygių</small><span class="stars">⭐ ${st} / ${NL*3}</span></span></button>`}).join('');
   const ps=alive().sort((a,b)=>b.pts-a.pts);
   $('#board').innerHTML=ps.map((x,i)=>`<li><span>${i+1}.</span><span class="av">${esc(x.av)}</span><span>${esc(x.name)}${x.id===p.id?' (tu)':''}</span><span>${x.pts} 🏅</span></li>`).join('');
 }
-$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.getAttribute('aria-disabled')){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say('Pirma įveik ankstesnį lygį.');return}start(+b.dataset.l)});
+$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;if(b.getAttribute('aria-disabled')){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say('Pirma įveik ankstesnį lygį.');return}openGame(+b.dataset.g)});
+let curG=0;
+function openGame(gi){curG=gi;renderLv();show('lvls')}
+function renderLv(){const p=me();if(!p)return;const g=GAMES[curG];$('#lvtitle').textContent=g.t;
+  $('#lpath').innerHTML=g.ds.map((d,j)=>{const i=curG*NL+j,s=p.stars[i]||0,open=isOpen(p,i);return`<button class="node ${s?'done':open?'open':'lock'}" data-l="${i}" ${open?'':'aria-disabled="true"'}><span class="disc">${open?(s?STK[i]:j+1):'🔒'}</span><span><b>${j+1} lygis</b><small>${d}</small><span class="stars">${starStr(s)}</span></span></button>`}).join('')}
+$('#lpath').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.getAttribute('aria-disabled')){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say('Pirma įveik ankstesnį lygį.');return}start(+b.dataset.l)});
 $('#mebtn').onclick=()=>{renderWho();show('who')};
 $('#sndbtn').onclick=()=>{SND=!SND;lsSave();voiceUI();renderMap();if(SND)say('Garsas įjungtas.')};
 function renderV(){const o=[['mine','Mano balsas',hasMine()],['liepa','Vlado balsas',!!sprBuf],['claude','Claude balsas',!!ctts],['phone','Telefono balsas',!!ltv]].filter(x=>!(window.SKAITUKAS_APP&&x[0]==='claude'));$('#vopts').innerHTML=o.map(([k,t,ok])=>`<button aria-pressed="${VM===k||(VM==='auto'&&k===(hasMine()?'mine':sprBuf?'liepa':ctts?'claude':'phone'))}" data-vm="${k}" ${ok?'':'disabled style="opacity:.4"'}>${t}${ok?'':' (nėra)'}</button>`).join('')+(!ctts&&!ltv&&!sprBuf?'<p class="note">Šiame telefone lietuviško balso nėra.</p>':'')+(hasMine()?'':'<p class="note">„Mano balsas“ atsiras, kai įrašysi bent vieną žodį.</p>')}
@@ -339,14 +420,14 @@ $('#vopts').addEventListener('click',e=>{const b=e.target.closest('[data-vm]');i
 $('#albbtn').onclick=()=>{renderAlb();show('alb')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(mr){try{mr.stop()}catch(e){}}if(screen==='race')leaveCo();goMap()});
 
-function renderAlb(){const p=me();if(!p)return;$('#album').innerHTML=L.map((l,i)=>{const s=p.stars[i]||0;return s?`<div class="${s===3?'gold':''}">${STK[i]}<small>${i+1}. lygis</small></div>`:`<div class="no">?<small>${i+1}. lygis</small></div>`}).join('')}
+function renderAlb(){const p=me();if(!p)return;$('#album').innerHTML=GAMES.map((g,gi)=>`<h3>${gi+1}. ${g.t}</h3>`+g.ds.map((_,j)=>{const i=gi*NL+j,s=p.stars[i]||0;return s?`<div class="${s===3?'gold':''}">${STK[i]}<small>${j+1}</small></div>`:`<div class="no">?<small>${j+1}</small></div>`}).join('')).join('')}
 
 /* ---------- game ---------- */
 let G=null;
 function start(li,co){
   $('#conf').innerHTML='';
   R=co?mb(co.s):Math.random;
-  G={li,tasks:L[li].make(co?8:6),i:0,mist:0,tm:0,pts:0,res:[],co:co||null,helper:!!(co&&!co.h),lock:false};R=Math.random;
+  G={li,tasks:L[li].make(co?8:NT[L[li].j]),i:0,mist:0,tm:0,pts:0,res:[],co:co||null,helper:!!(co&&!co.h),lock:false};R=Math.random;
   show('play');task();if(G.co&&!G.helper)cpres();
 }
 function task(){
@@ -354,7 +435,7 @@ function task(){
   $('#prog').innerHTML=G.tasks.map((_,i)=>`<i class="${G.res[i]===1?'y':G.res[i]===0?'n':''}"></i>`).join('');
   $('#ppts').textContent='🏅 '+G.pts;$('#ppts').hidden=G.helper;
   $('#fb').textContent=G.i===0?(G.helper?'Padėk, bet leisk jai pabandyti pačiai!':G.co?'Žaidžiame kartu! Tu gali!':'Tu gali!'):$('#fb').textContent;
-  const spk=`<button class="spk" id="spk" aria-label="Paklausyti"><svg><use href="#spk"/></svg></button>`;
+  const spk=`<button class="spk" id="spkb" aria-label="Paklausyti"><svg><use href="#spk"/></svg></button>`;
   if(t.k==='pick'){
     $('#prompt').innerHTML=`${spk}<div class="big ${t.cls||''}">${t.big}</div><div class="sub" id="sub">${t.sub||''}</div><p class="q">${t.q}</p>`;
     $('#ans').innerHTML=`<div class="opts ${t.sm?'n1':t.opts.length===3?'n3':''}">${t.opts.map(o=>`<button class="opt ${t.em?'em':''} ${t.sm?'sm':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
@@ -362,13 +443,13 @@ function task(){
     $('#prompt').innerHTML=`${spk}<div class="big">${t.big}</div><p class="q">${t.q}</p><div class="slots">${t.units.map(()=>'<span class="slot"></span>').join('')}</div>`;
     $('#ans').innerHTML=`<div class="tiles">${t.tiles.map((u,i)=>`<button class="tile" data-u="${esc(u)}" data-i="${i}">${esc(u)}</button>`).join('')}</div>`;
   }
-  $('#spk').onclick=()=>say(t.say);
+  $('#spkb').onclick=()=>say(t.say);
   $('#prompt .big').onclick=()=>say(t.say);
   renderBar();
   if(t.auto&&!G.helper)setTimeout(()=>say(t.say),250);
 }
 function wrong(b){G.tm++;G.mist+=G.tm<=2?1:0;nope();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);const m=rnd(OOPS);$('#fb').textContent=m;say(m)}
-function reveal(t){if(t.reveal){const s=$('#sub');if(s)s.innerHTML=`<em>${esc(lc(t.reveal[0]))}</em>${esc(lc(t.reveal).slice(1))}`}}
+function reveal(t){if(t.fix){const b=$('#prompt .big');if(b)b.innerHTML=t.fix}else if(t.reveal){const s=$('#sub'),w=lc(t.reveal);if(s)s.innerHTML=t.last?`${esc(w.slice(0,-1))}<em>${esc(w.slice(-1))}</em>`:`<em>${esc(w[0])}</em>${esc(w.slice(1))}`}}
 function right(){
   const t=G.tasks[G.i];G.lock=true;const got=G.tm?5:10;G.pts+=got;G.res[G.i]=G.tm?0:1;yay();
   const pr=rnd(PRAISE);$('#fb').textContent=`${pr} +${got}`;reveal(t);
@@ -424,7 +505,7 @@ function helperDone(){
 let room=null,peers=[],myCo=null,picked=0;
 function pres(patch){const p=me();if(!room)return;room.presence(Object.assign({nm:p?p.name:'',av:p?p.av:''},patch)).catch(()=>{})}
 const pv=x=>x&&x.presence||{};
-const cc=x=>{const r=pv(x).co;if(!r||typeof r!=='object')return null;const A=a=>Array.isArray(a)?a.slice(0,12).map(v=>String(v).slice(0,40)):[];return{s:Number(r.s)||0,l:Math.min(8,Math.max(0,Number(r.l)||0)),h:!!r.h,go:!!r.go,i:Math.max(0,Number(r.i)||0),pos:Math.max(0,Number(r.pos)||0),ok:!!r.ok,dn:!!r.dn,bad:A(r.bad),used:A(r.used),res:Array.isArray(r.res)?r.res.slice(0,8).map(v=>v===1?1:v===0?0:null):[]}};
+const cc=x=>{const r=pv(x).co;if(!r||typeof r!=='object')return null;const A=a=>Array.isArray(a)?a.slice(0,12).map(v=>String(v).slice(0,40)):[];return{s:Number(r.s)||0,l:Math.min(L.length-1,Math.max(0,Number(r.l)||0)),h:!!r.h,go:!!r.go,i:Math.max(0,Number(r.i)||0),pos:Math.max(0,Number(r.pos)||0),ok:!!r.ok,dn:!!r.dn,bad:A(r.bad),used:A(r.used),res:Array.isArray(r.res)?r.res.slice(0,8).map(v=>v===1?1:v===0?0:null):[]}};
 const pname=x=>`${esc(String(pv(x).av||'🙂').slice(0,8))} ${esc(String(pv(x).nm||'Žaidėjas').slice(0,16))}`;
 const tname=x=>String(pv(x).nm||'Mama').slice(0,16);
 function cpres(){if(!myCo||!myCo.h)return;const bad=[...document.querySelectorAll('.opt.no')].map(b=>b.dataset.o),used=[...document.querySelectorAll('.tile.used')].map(b=>b.dataset.i);
@@ -474,13 +555,13 @@ function renderCo(){
   const online=peers.filter(x=>pv(x).nm);
   let h=`<div class="card" style="margin-top:14px"><b>Dabar žaidime:</b><div class="ppl">${online.map(x=>`<span>${pname(x)}${x.sameTab?' (tu)':''}</span>`).join('')||'<span>tik tu</span>'}</div>${online.length<2?'<p class="note">Atidarykite Skaituką kitame telefone ir pasirinkite žaidėją. Jis atsiras čia.</p>':''}</div>`;
   if(myCo){
-    if(myCo.h){const hs=helpers();h+=`<div class="card" style="margin-top:14px"><h2>${myCo.l+1}. ${L[myCo.l].t}</h2><p>Padėjėjai: ${hs.map(pname).join(', ')||'dar nėra'}</p><button class="btn" id="cgo" ${hs.length?'':'disabled'}>Pradėti!</button> <button class="btn alt" id="ccan">Atšaukti</button>${hs.length?'':'<p class="note">Kitame telefone paspauskite „Žaisti kartu“ ir „Padėti“.</p>'}</div>`}
+    if(myCo.h){const hs=helpers();h+=`<div class="card" style="margin-top:14px"><h2>${lbl(myCo.l)}</h2><p>Padėjėjai: ${hs.map(pname).join(', ')||'dar nėra'}</p><button class="btn" id="cgo" ${hs.length?'':'disabled'}>Pradėti!</button> <button class="btn alt" id="ccan">Atšaukti</button>${hs.length?'':'<p class="note">Kitame telefone paspauskite „Žaisti kartu“ ir „Padėti“.</p>'}</div>`}
     else h+=`<div class="card" style="margin-top:14px"><p>Laukiam, kol žaidėjas paspaus „Pradėti“…</p><button class="btn alt" id="ccan">Išeiti</button></div>`;
   }else{
     const offers=peers.filter(x=>!x.sameTab&&cc(x)&&cc(x).h);
-    h+=offers.map(x=>{const r=cc(x);return`<div class="card" style="margin-top:14px"><p style="margin:0 0 8px"><b>${pname(x)}</b> skaito ${r.l+1}. lygį „${L[r.l].t}“ ir laukia pagalbos.</p><button class="btn" data-join="${r.s}" data-lv="${r.l}" data-go="${r.go?1:0}">Padėti</button></div>`}).join('');
-    const open=L.map((_,i)=>i===0||(p&&p.stars[i-1]>0));
-    h+=`<div class="card" style="margin-top:14px"><h2>Aš skaitysiu</h2><p class="note">Pasirink lygį. Kitas telefonas matys tas pačias užduotis, galės duoti užuominą, perskaityti žodį ar pagirti.</p><div class="lv">${L.map((l,i)=>open[i]?`<button aria-pressed="${i===picked}" data-pk="${i}">${i+1}. ${l.t}</button>`:'').join('')}</div><button class="btn" id="cinv">Kviesti padėti</button></div>`;
+    h+=offers.map(x=>{const r=cc(x);return`<div class="card" style="margin-top:14px"><p style="margin:0 0 8px"><b>${pname(x)}</b> skaito „${lbl(r.l)}“ ir laukia pagalbos.</p><button class="btn" data-join="${r.s}" data-lv="${r.l}" data-go="${r.go?1:0}">Padėti</button></div>`}).join('');
+    const open=L.map((_,i)=>i===0||(p&&isOpen(p,i)));
+    h+=`<div class="card" style="margin-top:14px"><h2>Aš skaitysiu</h2><p class="note">Pasirink lygį. Kitas telefonas matys tas pačias užduotis, galės duoti užuominą, perskaityti žodį ar pagirti.</p><div class="lv">${L.map((l,i)=>open[i]?`<button aria-pressed="${i===picked}" data-pk="${i}">${l.t} ${l.j+1}</button>`:'').join('')}</div><button class="btn" id="cinv">Kviesti padėti</button></div>`;
   }
   $('#rbody').innerHTML=h;
 }
@@ -515,12 +596,12 @@ idbOpen().then(d=>{idb=d;return idbAll()}).then(()=>{voiceUI();if(screen==='rec'
 function getAC(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac}
 function trimBuf(b){const d=b.getChannelData(0);let mx=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>mx)mx=v}const th=mx*.08;let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;s=Math.max(0,s-Math.floor(b.sampleRate*.08));e=Math.min(d.length,e+Math.floor(b.sampleRate*.2));if(e-s<100)return b;const o=ac.createBuffer(1,e-s,b.sampleRate);o.getChannelData(0).set(d.subarray(s,e));return o}
 async function getBuf(k){if(RBUF[k])return RBUF[k];const bl=REC[k];if(!bl)return null;try{const ab=await new Response(bl).arrayBuffer();const b=await new Promise((ok,no)=>getAC().decodeAudioData(ab,ok,no));return RBUF[k]=trimBuf(b)}catch(e){return null}}
-async function playMine(parts){const tok=++sayTok;stopL();try{speechSynthesis.cancel()}catch(e){}getAC();const bufs=[];for(const x of parts){const b=await getBuf(nk(x));if(tok!==sayTok)return;if(b)bufs.push(b)}
-  let at=ac.currentTime+.05;CUR=bufs.map(b=>{const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);at+=b.duration+.15;return s})}
+async function playMine(parts){const tok=++sayTok;stopL();try{speechSynthesis.cancel()}catch(e){}getAC();const bufs=[];for(const x of parts){const k=nk(x),b=await getBuf(k);if(tok!==sayTok)return;if(b)bufs.push({b});else if(sprBuf&&SPR&&SPR[k])bufs.push({b:sprBuf,st:Math.max(0,SPR[k][0]-.02),d:SPR[k][1]+.1})}
+  let at=ac.currentTime+.05;CUR=bufs.map(x=>{const s=ac.createBufferSource();s.buffer=x.b;s.connect(ac.destination);if(x.st!=null){s.start(at,x.st,x.d);at+=x.d+.15}else{s.start(at);at+=x.b.duration+.15}return s})}
 function phraseGroups(){
   const u=a=>{const s=new Set;return a.filter(x=>{const k=nk(x);if(s.has(k))return false;s.add(k);return true})};
   const sy=[];[...'MLSTKRNPDVŠŽ'].forEach(c=>[...'AOEIUĖ'].forEach(v=>sy.push(lc(c+v),`${LN[c]}, ${LN[v]}`)));
-  return[['Žodžiai',u(WORDS.map(w=>lc(w.w)))],['Pagyrimai',u([...PRAISE,...OOPS,'Nuostabu!','Šaunu, įveikei!','Tu gavai 3 žvaigždutes.','Tu gavai 2 žvaigždutes.','Tu gavai 1 žvaigždutę.','Tu šaunuolė!','Valio! Kryžiažodis išspręstas!','Pirma įveik ankstesnį lygį.'])],['Raidės',u(SIMPLE.map(x=>`${LN[x]}. ${lc(EX[x])}.`))],['Sakiniai',u([...SENT.map(s=>s[0]),...GAP.map(s=>s[0].replace('___',s[2])),...GAP.map(s=>s[0].replace('___','…'))])],['Skiemenys',u(sy)]];
+  return[['Žodžiai',u(WORDS.map(w=>lc(w.w)))],['Pagyrimai',u([...PRAISE,...OOPS,'Nuostabu!','Šaunu, įveikei!','Tu gavai 3 žvaigždutes.','Tu gavai 2 žvaigždutes.','Tu gavai 1 žvaigždutę.','Tu šaunuolė!','Valio! Kryžiažodis išspręstas!','Pirma įveik ankstesnį lygį.'])],['Raidės',u([...ALLL.map(ltrSay),...Object.values(LN)])],['Sakiniai',u([...SENT.map(s=>s[0]),'Kokia raide baigiasi žodis?',...GAP.map(s=>s[0].replace('___',s[2])),...GAP.map(s=>s[0].replace('___','…'))])],['Skiemenys',u(sy)]];
 }
 let RG=0,RI=0,mr=null,mrTimer=0;
 function renderRec(){
@@ -558,8 +639,9 @@ $('#recbtn').onclick=()=>{const l=phraseGroups()[0][1];RG=0;RI=Math.max(0,l.find
 /* ---------- crossword ---------- */
 let CW=null;
 const ck=(r,c)=>r+','+c;
-function genCW(){
-  const pool=WORDS.filter(w=>w.w.length>=3&&w.w.length<=6);
+const CWL=[[3,3,4],[4,3,5],[5,3,6],[5,4,6],[6,4,7]];
+function genCW(lv){
+  const [want,mn,mx]=CWL[lv],pool=WORDS.filter(w=>w.w.length>=mn&&w.w.length<=mx);
   let best=null;
   for(let t=0;t<150;t++){
     const ws=sh(pool),grid=new Map(),cl=new Set,placed=[];let B=null;
@@ -575,20 +657,24 @@ function genCW(){
       return nb.r1-nb.r0<7&&nb.c1-nb.c0<7?cross:-1};
     const put=(o,w,r,c,d)=>{const br=r-d,bc=c-(1-d);cl.add(ck(br,bc));B=ext(B,br,bc);for(let k=0;k<w.length;k++){const rr=r+d*k,cc=c+(1-d)*k,g=grid.get(ck(rr,cc));if(g)g.d.push(d);else grid.set(ck(rr,cc),{ch:w[k],d:[d]});B=ext(B,rr,cc)}placed.push({...o,r,c,d})};
     const f=ws[0];put(f,[...f.w],0,1,0);
-    for(const w of ws.slice(1)){if(placed.length>=5)break;const ch=[...w.w],opts=[];
+    for(const w of ws.slice(1)){if(placed.length>=want)break;const ch=[...w.w],opts=[];
       for(const [key,g] of grid){const [r,c]=key.split(',').map(Number);if(g.d.length>1)continue;const d=1-g.d[0];
         ch.forEach((x,k)=>{if(x!==g.ch)return;const r0=r-d*k,c0=c-(1-d)*k;if(can(ch,r0,c0,d)>0)opts.push([r0,c0,d])})}
       if(opts.length){const o=opts[Math.floor(Math.random()*opts.length)];put(w,ch,o[0],o[1],o[2])}}
     if(!best||placed.length>best.placed.length)best={placed,B};
-    if(placed.length>=5)break;
+    if(placed.length>=want)break;
   }
   const {placed,B}=best;
   placed.forEach(p=>{p.r-=B.r0;p.c-=B.c0;p.ch=[...p.w];p.done=false});
-  return{words:placed,rows:B.r1-B.r0+1,cols:B.c1-B.c0+1,fill:new Set,sel:0,pos:0,pts:0};
+  return{lv,words:placed,rows:B.r1-B.r0+1,cols:B.c1-B.c0+1,fill:new Set,sel:0,pos:0,pts:0};
 }
 const cells=w=>w.ch.map((_,k)=>ck(w.r+w.d*k,w.c+(1-w.d)*k));
 const clueAt=w=>ck(w.r-w.d,w.c-(1-w.d));
-function cwStart(){CW=genCW();$('#conf').innerHTML='';show('cw');cwSel(0)}
+function cwStart(lv){CW=genCW(lv);$('#conf').innerHTML='';show('cw');$('#cwh').textContent=`Kryžiažodis, ${lv+1} lygis`;cwSel(0)}
+function cwMenu(){CW=null;$('#conf').innerHTML='';const p=me(),top=p?(p.cwl||0):0;show('cw');$('#cwh').textContent='Kryžiažodis';$('#cwp').textContent='🧩 '+(p?p.cw||0:0);
+  $('#cwg').style.gridTemplateColumns='1fr';$('#cwg').innerHTML='<p style="margin:6px 10px">Pasirink lygį. Kuo didesnis lygis, tuo daugiau ir ilgesnių žodžių.</p>';
+  $('#cwt').innerHTML=CWL.map((c,i)=>`<button class="btn ${i<=top?'':'alt'}" data-cl="${i}" ${i<=top?'':'aria-disabled="true" style="opacity:.5"'}>${i<=top?'':'🔒 '}${i+1} lygis · ${c[0]} žodžiai</button>`).join('');
+  $('#cwf').textContent='Kiekvienas išspręstas kryžiažodis atrakina kitą lygį.'}
 function cwSel(i){CW.sel=i;const w=CW.words[i];CW.pos=cells(w).findIndex(k=>!CW.fill.has(k));
   const need=w.ch.filter((_,k)=>!CW.fill.has(cells(w)[k]));
   CW.tiles=sh([...need,...oth([...'AEIOUSKLMNRTĖŠ'],need,2)]);
@@ -609,6 +695,7 @@ function cwRender(){
 }
 $('#cwg').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!CW)return;cwSel(+b.dataset.c)});
 $('#cwt').addEventListener('click',e=>{
+  const cl=e.target.closest('[data-cl]');if(cl){if(cl.getAttribute('aria-disabled')){cl.classList.add('shake');setTimeout(()=>cl.classList.remove('shake'),400);say('Pirma įveik ankstesnį lygį.');return}cwStart(+cl.dataset.cl);return}
   const b=e.target.closest('[data-t]');if(!b||!CW)return;const w=CW.words[CW.sel];if(w.done)return;
   const cs=cells(w);const need=w.ch[CW.pos];
   if(b.textContent!==need){nope();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#cwf').textContent=rnd(OOPS);return}
@@ -622,13 +709,14 @@ $('#cwt').addEventListener('click',e=>{
   else cwRender();
 });
 function cwDone(){
-  const p=me();CW.pts+=20;if(p){p.pts+=CW.pts;p.cw=(p.cw||0)+1;const t=today(),yd=today(new Date(Date.now()-864e5));if(p.day!==t){p.streak=p.day===yd?p.streak+1:1;p.day=t}persist(p)}
+  const p=me();CW.pts+=20+CW.lv*5;if(p){p.pts+=CW.pts;p.cw=(p.cw||0)+1;if(CW.lv<CWL.length-1&&(p.cwl||0)<=CW.lv)p.cwl=CW.lv+1;const t=today(),yd=today(new Date(Date.now()-864e5));if(p.day!==t){p.streak=p.day===yd?p.streak+1:1;p.day=t}persist(p)}
   fan();confetti();$('#cwp').textContent='🏅 '+CW.pts;
   $('#cwf').textContent=`Kryžiažodis išspręstas! +${CW.pts} taškų`;say('Valio! Kryžiažodis išspręstas!');
-  $('#cwt').innerHTML=`<button class="btn" id="cwnew">Naujas kryžiažodis</button><button class="btn alt" id="cwmap">Į žemėlapį</button>`;
-  $('#cwnew').onclick=cwStart;$('#cwmap').onclick=()=>{CW=null;goMap()};
+  const nx=Math.min(CW.lv+1,CWL.length-1),lv=CW.lv;
+  $('#cwt').innerHTML=(nx>lv?`<button class="btn" id="cwnx">Kitas lygis</button>`:'')+`<button class="btn ${nx>lv?'alt':''}" id="cwnew">Dar vienas</button><button class="btn alt" id="cwmap">Į žemėlapį</button>`;
+  if($('#cwnx'))$('#cwnx').onclick=()=>cwStart(nx);$('#cwnew').onclick=()=>cwStart(lv);$('#cwmap').onclick=()=>{CW=null;goMap()};
 }
-$('#cwbtn').onclick=cwStart;
+$('#cwbtn').onclick=cwMenu;
 
 /* ---------- start ---------- */
 if(window.SKAITUKAS_APP){$('#racebtn').style.display='none';$('#syncnote').textContent='Pažanga saugoma šiame telefone.'}
